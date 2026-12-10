@@ -33,6 +33,7 @@ from app.jobs import rebuild_elo
 from app.jobs import fit_dixon_coles
 from app.jobs import backfill_standings_history
 from app.jobs import auto_publish
+from app.jobs import collect_odds
 from app.core.timeutils import utcnow, ensure_aware_utc
 from app.services.elo_ratings import get_team_rating
 from app.services.api_football_quota import api_football_usage_since, quota_guard_decision, utc_day_window
@@ -524,6 +525,18 @@ async def lifespan(_: FastAPI):
             coalesce=True,
             misfire_grace_time=300,
         )
+        if settings.odds_collector_enabled:
+            async def _scheduled_collect_odds():
+                await _run_job("collect_odds", collect_odds.run, triggered_by="scheduler")
+
+            scheduler.add_job(
+                _scheduled_collect_odds,
+                CronTrigger.from_crontab(settings.job_collect_odds_cron),
+                id="collect_odds",
+                max_instances=1,
+                coalesce=True,
+                misfire_grace_time=120,
+            )
         if settings.snapshot_autofill_enabled:
             scheduler.add_job(
                 _snapshot_autofill_tick,
@@ -1088,6 +1101,7 @@ async def _run_single(job_name: str, triggered_by: str | None = None, meta: Opti
         "fit_dixon_coles": fit_dixon_coles.run,
         "backfill_standings_history": backfill_standings_history.run,
         "auto_publish": auto_publish.run,
+        "collect_odds": collect_odds.run,
     }
     job_fn = jobs.get(job_name)
     if not job_fn:

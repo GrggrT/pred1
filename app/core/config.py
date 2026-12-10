@@ -163,6 +163,21 @@ class Settings(BaseSettings):
     job_fit_dixon_coles_cron: str = Field("5 6 * * *", alias="JOB_FIT_DIXON_COLES_CRON")
     job_auto_publish_cron: str = Field("5-59/10 * * * *", alias="JOB_AUTO_PUBLISH_CRON")
     job_fetch_historical_cron: str = Field("0 4 * * *", alias="JOB_FETCH_HISTORICAL_CRON")
+
+    # Odds collector (research): kickoff-relative line snapshots, see research/collector.md
+    odds_collector_enabled: bool = Field(default=False, alias="ODDS_COLLECTOR_ENABLED")
+    odds_api_key: str = Field(default="", alias="ODDS_API_KEY")
+    odds_collector_sports: str = Field(default="", alias="ODDS_COLLECTOR_SPORTS")
+    odds_collector_markets: str = Field(default="h2h", alias="ODDS_COLLECTOR_MARKETS")
+    odds_collector_regions: str = Field(default="eu", alias="ODDS_COLLECTOR_REGIONS")
+    # offset:lead:lag in minutes before kickoff
+    odds_collector_slots: str = Field(default="1440:120:180,180:30:45,30:5:20", alias="ODDS_COLLECTOR_SLOTS")
+    odds_collector_monthly_credits: int = Field(default=500, alias="ODDS_COLLECTOR_MONTHLY_CREDITS")
+    odds_collector_hard_reserve: int = Field(default=5, alias="ODDS_COLLECTOR_HARD_RESERVE")
+    odds_collector_non_closing_share: float = Field(default=0.6, alias="ODDS_COLLECTOR_NON_CLOSING_SHARE")
+    odds_collector_events_refresh_hours: float = Field(default=6.0, alias="ODDS_COLLECTOR_EVENTS_REFRESH_HOURS")
+    odds_collector_store_raw: bool = Field(default=True, alias="ODDS_COLLECTOR_STORE_RAW")
+    job_collect_odds_cron: str = Field("*/5 * * * *", alias="JOB_COLLECT_ODDS_CRON")
     quality_report_cache_ttl_seconds: int = Field(default=12 * 3600, alias="QUALITY_REPORT_CACHE_TTL_SECONDS")
 
     fetch_rate_ms: int = Field(200, alias="FETCH_RATE_MS")
